@@ -157,21 +157,25 @@ export function CartDock({
 }) {
   return (
     <div
-      className="sf-dock flex items-center gap-3 rounded-[16px] border px-3 py-2"
+      className="sf-dock relative isolate flex items-center gap-3 overflow-hidden rounded-[16px] border px-3 py-2"
       style={{
-        background: "color-mix(in srgb, var(--sf-bg) 94%, white)",
-        borderColor: "var(--sf-line)",
+        background: "var(--sf-bg, #FAF7F2)",
+        borderColor: "var(--sf-line, rgba(41,37,36,0.12))",
         boxShadow: "0 12px 32px rgba(41, 37, 36, 0.12)",
       }}
     >
-      <p className="min-w-0 flex-1 text-base leading-tight">
-        {itemCount(count)} · {formatMoney(amount)}
+      <p className="min-w-0 flex-1 truncate text-base leading-tight tabular-nums">
+        <span className="font-medium">{itemCount(count)}</span>
+        <span aria-hidden className="mx-1.5" style={{ color: "var(--sf-muted, #5E5752)" }}>
+          ·
+        </span>
+        <span>{formatMoney(amount)}</span>
       </p>
       <button
         type="button"
         onClick={onOpen}
-        className="h-11 shrink-0 rounded-[14px] px-4 text-base"
-        style={{ background: "var(--sf-button-bg)", color: "var(--sf-button-text)" }}
+        className="h-11 shrink-0 rounded-[14px] px-4 text-base whitespace-nowrap"
+        style={{ background: "var(--sf-button-bg, #292524)", color: "var(--sf-button-text, #FAF7F2)" }}
       >
         {ru.store.openCart}
       </button>

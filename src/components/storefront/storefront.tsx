@@ -140,13 +140,14 @@ export function Storefront({
 
   const dock = count > 0 && (
     <div
+      data-sf-cart-dock
       className={
         embedded
-          ? "absolute inset-x-0 bottom-0 z-30 px-4 pb-3"
-          : "pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(12px,env(safe-area-inset-bottom))]"
+          ? "pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(12px,env(safe-area-inset-bottom,0px))]"
+          : "pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(12px,env(safe-area-inset-bottom,0px))]"
       }
     >
-      <div className={embedded ? undefined : "pointer-events-auto w-full max-w-xl"}>
+      <div className="pointer-events-auto w-full max-w-xl">
         <CartDock
           count={count}
           amount={subtotal}
@@ -160,11 +161,12 @@ export function Storefront({
   )
 
   return (
-    <div className={embedded ? "relative h-full" : undefined} style={embedded ? vars : undefined}>
-      <div
-        className={embedded ? "absolute inset-0 overflow-y-auto" : "min-h-dvh"}
-        style={embedded ? undefined : vars}
-      >
+    <div
+      className={embedded ? "relative h-full overflow-hidden" : "sf-store"}
+      style={vars}
+      data-sf-cart={count > 0 ? "open" : "empty"}
+    >
+      <div className={embedded ? "absolute inset-0 overflow-y-auto" : "min-h-dvh"}>
         <Catalog
           template={activeTemplate}
           bundle={bundle}
@@ -188,6 +190,7 @@ export function Storefront({
           dayLabel={dayLabel}
           occasion={occasion}
           onOccasion={setOccasion}
+          cartPad={count > 0}
         />
       </div>
       {dock}

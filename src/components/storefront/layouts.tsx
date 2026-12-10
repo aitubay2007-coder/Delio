@@ -27,6 +27,7 @@ export function Catalog(props: {
   dayLabel: string
   occasion: string | null
   onOccasion: (value: string) => void
+  cartPad?: boolean
 }) {
   const { template, products, bundle } = props
   if (!products.length && !bundle.products.length) {
@@ -165,6 +166,12 @@ function Grid(props: Parameters<typeof Catalog>[0]) {
   )
 }
 
+function catalogPad(cartPad?: boolean) {
+  return cartPad
+    ? "pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]"
+    : "pb-16"
+}
+
 function Light(props: Parameters<typeof Catalog>[0]) {
   const indexed = props.products.map((product, index) => ({
     product,
@@ -176,7 +183,7 @@ function Light(props: Parameters<typeof Catalog>[0]) {
   const products = props.template === "by_date" ? shown.map((item) => item.product) : props.products
   return (
     <main
-      className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-5"
+      className={`mx-auto w-full max-w-3xl px-4 sm:px-5 ${catalogPad(props.cartPad)}`}
       style={props.template === "vivid" ? { background: "color-mix(in srgb, var(--sf-accent) 10%, var(--sf-bg))" } : undefined}
     >
       <LightHeader {...props} />
@@ -214,7 +221,7 @@ function Light(props: Parameters<typeof Catalog>[0]) {
 
 function Cinematic(props: Parameters<typeof Catalog>[0]) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 pb-32 sm:px-5">
+    <main className={`mx-auto w-full max-w-5xl px-4 sm:px-5 ${catalogPad(props.cartPad)}`}>
       <ShopBar
         name={props.bundle.store.name}
         logoPath={props.bundle.store.logo_path}

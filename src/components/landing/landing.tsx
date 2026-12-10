@@ -76,18 +76,18 @@ export function Landing() {
 
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(720px_420px_at_88%_12%,rgba(183,130,104,0.22),transparent_58%),radial-gradient(640px_380px_at_0%_90%,rgba(250,247,242,0.9),transparent_60%)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:py-20">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-5 pt-8 pb-10 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-10 lg:pt-14 lg:pb-16">
           <div>
             <p className="text-[13px] tracking-[0.18em] text-[#292524] uppercase">Ссылка вместо переписки</p>
-            <h1 className="mt-4 max-w-xl font-serif text-[2.55rem] leading-[0.98] tracking-[-0.045em] sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="mt-3 max-w-xl whitespace-pre-line font-serif text-[2.55rem] leading-[0.98] tracking-[-0.045em] sm:text-6xl lg:text-[4.25rem]">
               {ru.hero.title}
             </h1>
-            <p className="mt-6 max-w-lg text-[17px] leading-8 text-[#4e4840]">{ru.hero.subtitle}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <p className="mt-4 max-w-lg text-[17px] leading-7 text-[#4e4840]">{ru.hero.subtitle}</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link href="/signup" className="btn btn-dark">{ru.hero.cta}</Link>
               <Link href="/s/primer" className="btn btn-line">{ru.hero.example}</Link>
             </div>
-            <ul className="mt-6 flex flex-wrap gap-2">
+            <ul className="mt-5 flex flex-wrap gap-2">
               {ru.landing.promises.map((item) => (
                 <li key={item} className="rounded-full border border-white/80 bg-white/80 px-3 py-1.5 text-sm text-[#3f3a34] shadow-[0_8px_24px_rgba(20,18,15,0.04)]">{item}</li>
               ))}
@@ -274,10 +274,7 @@ export function Landing() {
         <h2 className="font-serif text-4xl">{ru.landing.faqTitle}</h2>
         <div className="mt-6 divide-y divide-[#1c1915]/10 border-y border-[#1c1915]/10">
           {ru.landing.faq.map((item) => (
-            <details key={item.q} className="group py-4">
-              <summary className="cursor-pointer list-none text-base">{item.q}</summary>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5f584f]">{item.a}</p>
-            </details>
+            <FaqItem key={item.q} question={item.q} answer={item.a} />
           ))}
         </div>
       </section>
@@ -301,22 +298,28 @@ export function Landing() {
         <DialogContent
           showCloseButton={false}
           finalFocus={templateTriggerRef}
-          className="dialog-in fixed inset-0 top-0 left-0 z-50 flex h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-y-auto overscroll-contain rounded-none bg-[#f3efe8] p-0 text-[#1c1915] ring-0 sm:max-w-none data-open:zoom-in-100 data-closed:zoom-out-100"
+          className="dialog-in fixed inset-0 top-0 left-0 z-50 flex h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-[#f3efe8] p-0 text-[#1c1915] ring-0 sm:max-w-none data-open:zoom-in-100 data-closed:zoom-out-100"
         >
-          <DialogTitle className="sr-only">{open ? ru.templates[open].name : ru.landing.templatesTitle}</DialogTitle>
-          <DialogClose
-            render={
-              <button
-                type="button"
-                className="fixed top-4 right-4 z-[80] rounded-full bg-white px-4 py-2 text-base text-[#14120f] shadow-lg"
-              />
-            }
-          >
-            {ru.nav.close}
-          </DialogClose>
-          {open ? (
-            <Storefront bundle={previewBundle(shop, niche, open)} template={open} accent={TEMPLATE_COLORS[open]} />
-          ) : null}
+          <div className="sticky top-0 z-[60] flex shrink-0 items-center justify-between gap-3 border-b border-[#1c1915]/10 bg-[#f3efe8] px-4 py-3">
+            <DialogTitle className="min-w-0 truncate text-base font-medium">
+              {open ? ru.templates[open].name : ru.landing.templatesTitle}
+            </DialogTitle>
+            <DialogClose
+              render={
+                <button
+                  type="button"
+                  className="h-11 shrink-0 rounded-full bg-white px-4 text-base text-[#14120f] shadow-sm ring-1 ring-[#1c1915]/10"
+                />
+              }
+            >
+              {ru.nav.close}
+            </DialogClose>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            {open ? (
+              <Storefront bundle={previewBundle(shop, niche, open)} template={open} accent={TEMPLATE_COLORS[open]} />
+            ) : null}
+          </div>
         </DialogContent>
       </Dialog>
     </div>
@@ -475,4 +478,26 @@ function Reveal({ children }: { children: ReactNode }) {
     return () => observer.disconnect()
   }, [reduce])
   return <div ref={ref} className={shown ? "rise-in" : "rise-wait"}>{children}</div>
+}
+
+function FaqItem({ question, answer }: { question: string; answer: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details
+      className="group py-4"
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary
+        className="flex cursor-pointer list-none items-start justify-between gap-4 text-base"
+        aria-expanded={open}
+      >
+        <span className="min-w-0 flex-1">{question}</span>
+        <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center text-lg leading-none text-[#1c1915]">
+          {open ? "−" : "+"}
+        </span>
+      </summary>
+      <p className="mt-2 max-w-2xl pr-10 text-sm leading-6 text-[#5f584f]">{answer}</p>
+    </details>
+  )
 }
