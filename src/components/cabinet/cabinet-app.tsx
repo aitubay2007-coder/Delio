@@ -312,7 +312,11 @@ function Products({
       return
     }
     const { data, error } = await createClient().from("categories").insert({ store_id: storeId, name, sort_order: categories.length }).select("*").single()
-    if (!error && data) onCategories([...categories, data as Category])
+    if (error || !data) {
+      window.alert(error?.message ?? "Failed to add category")
+      return
+    }
+    onCategories([...categories, data as Category])
     setCategoryName("")
   }
 
@@ -348,12 +352,21 @@ function Products({
     }
     if (product.id.startsWith("new-")) {
       const { data, error } = await supabase.from("products").insert(payload).select("*").single()
-      if (error || !data) return
-      onProducts([...products, { ...(data as Product), photos: [] }])
+      if (error || !data) {
+        window.alert(error?.message ?? "Failed to save product")
+        return
+      }
+      const saved = { ...(data as Product), photos: product.photos }
+      const photos = await persistPendingPhotos(saved)
+      onProducts([...products, { ...saved, photos }])
     } else {
       const { error } = await supabase.from("products").update(payload).eq("id", product.id)
-      if (error) return
-      onProducts(products.map((item) => (item.id === product.id ? product : item)))
+      if (error) {
+        window.alert(error.message)
+        return
+      }
+      const photos = await persistPendingPhotos(product)
+      onProducts(products.map((item) => (item.id === product.id ? { ...product, photos } : item)))
     }
     setDraft(null)
   }
@@ -518,6 +531,51 @@ function swapPhoto(photos: Product["photos"], index: number, direction: -1 | 1) 
   next[index] = { ...next[target], sort_order: current.sort_order }
   next[target] = { ...current, sort_order: next[target].sort_order }
   return next.sort((a, b) => a.sort_order - b.sort_order)
+}
+
+async function persistPendingPhotos(product: Product): Promise<Product["photos"]> {
+  const supabase = createClient()
+  const result: Product["photos"] = []
+  for (const photo of product.photos) {
+    if (!photo.storage_path.startsWith("blob:")) {
+      result.push(photo)
+      continue
+    }
+    try {
+      const response = await fetch(photo.storage_path)
+      const blob = await response.blob()
+      const ext =
+        blob.type === "image/jpeg" ? "jpg" :
+        blob.type === "image/png" ? "png" :
+        blob.type === "image/webp" ? "webp" :
+        null
+      if (!ext) {
+        URL.revokeObjectURL(photo.storage_path)
+        continue
+      }
+      const path = `${product.store_id}/products/${crypto.randomUUID()}.${ext}`
+      const uploaded = await supabase.storage.from("store-media").upload(path, blob, { contentType: blob.type })
+      if (uploaded.error) {
+        URL.revokeObjectURL(photo.storage_path)
+        continue
+      }
+      const { data } = await supabase.from("product_photos").insert({
+        store_id: product.store_id,
+        product_id: product.id,
+        storage_path: path,
+        sort_order: photo.sort_order,
+      }).select("*").single()
+      URL.revokeObjectURL(photo.storage_path)
+      if (data) result.push(data as Product["photos"][number])
+    } catch {
+      try {
+        URL.revokeObjectURL(photo.storage_path)
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  return result
 }
 
 function Branding({
