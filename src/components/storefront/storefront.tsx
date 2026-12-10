@@ -143,9 +143,12 @@ export function Storefront({
       data-sf-cart-dock
       className={
         embedded
-          ? "pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(12px,env(safe-area-inset-bottom,0px))]"
-          : "pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(12px,env(safe-area-inset-bottom,0px))]"
+          ? "pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pt-6 pb-[max(12px,env(safe-area-inset-bottom,0px))]"
+          : "pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pt-6 pb-[max(12px,env(safe-area-inset-bottom,0px))]"
       }
+      style={{
+        background: "linear-gradient(to top, var(--sf-bg, #FAF7F2) 62%, color-mix(in srgb, var(--sf-bg, #FAF7F2) 88%, transparent) 82%, transparent)",
+      }}
     >
       <div className="pointer-events-auto w-full max-w-xl">
         <CartDock

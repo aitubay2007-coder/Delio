@@ -168,7 +168,7 @@ function Grid(props: Parameters<typeof Catalog>[0]) {
 
 function catalogPad(cartPad?: boolean) {
   return cartPad
-    ? "pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]"
+    ? "pb-[calc(7rem+env(safe-area-inset-bottom,0px))]"
     : "pb-16"
 }
 
