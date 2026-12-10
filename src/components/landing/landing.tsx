@@ -9,6 +9,12 @@ import { defaultHours, defaultOrderForm, defaultZones } from "@/lib/catalog"
 import { EXAMPLE_SHOPS } from "@/lib/examples"
 import { ru } from "@/i18n/ru"
 import { PhoneDemo, type PhonePhase } from "@/components/landing/phone-demo"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import type { NicheId, StoreBundle, TemplateId } from "@/lib/types"
 import { TEMPLATES } from "@/lib/types"
 
@@ -33,6 +39,7 @@ export function Landing() {
   const [open, setOpen] = useState<TemplateId | null>(null)
   const [menu, setMenu] = useState(false)
   const [phase, setPhase] = useState<PhonePhase>("browse")
+  const templateTriggerRef = useRef<HTMLButtonElement | null>(null)
   const shop = name.trim() || EXAMPLE_SHOPS[niche].fallbackName
   const products = EXAMPLE_SHOPS[niche].products
 
@@ -170,7 +177,10 @@ export function Landing() {
             <button
               key={id}
               type="button"
-              onClick={() => setOpen(id)}
+              onClick={(event) => {
+                templateTriggerRef.current = event.currentTarget
+                setOpen(id)
+              }}
               className="card-hover w-[82%] shrink-0 snap-center rounded-[28px] border border-[#14120f]/8 bg-[#fffcf8] p-3 text-left shadow-[0_18px_50px_rgba(20,18,15,0.05)] md:w-auto"
             >
               <Miniature template={id} shop={shop} products={products} color={TEMPLATE_COLORS[id]} />
@@ -282,14 +292,33 @@ export function Landing() {
         </div>
       </section>
 
-      {open && (
-        <div className="dialog-in fixed inset-0 z-50 overflow-auto bg-[#f3efe8]" role="dialog" aria-modal="true" aria-label={ru.templates[open].name}>
-          <button type="button" onClick={() => setOpen(null)} className="fixed top-4 right-4 z-[80] rounded-full bg-white px-4 py-2 text-base text-[#14120f] shadow-lg">
+      <Dialog
+        open={open !== null}
+        onOpenChange={(next) => {
+          if (!next) setOpen(null)
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          finalFocus={templateTriggerRef}
+          className="dialog-in fixed inset-0 top-0 left-0 z-50 flex h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-y-auto overscroll-contain rounded-none bg-[#f3efe8] p-0 text-[#1c1915] ring-0 sm:max-w-none data-open:zoom-in-100 data-closed:zoom-out-100"
+        >
+          <DialogTitle className="sr-only">{open ? ru.templates[open].name : ru.landing.templatesTitle}</DialogTitle>
+          <DialogClose
+            render={
+              <button
+                type="button"
+                className="fixed top-4 right-4 z-[80] rounded-full bg-white px-4 py-2 text-base text-[#14120f] shadow-lg"
+              />
+            }
+          >
             {ru.nav.close}
-          </button>
-          <Storefront bundle={previewBundle(shop, niche, open)} template={open} accent={TEMPLATE_COLORS[open]} />
-        </div>
-      )}
+          </DialogClose>
+          {open ? (
+            <Storefront bundle={previewBundle(shop, niche, open)} template={open} accent={TEMPLATE_COLORS[open]} />
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

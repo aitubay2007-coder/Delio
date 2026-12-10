@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import QRCode from "qrcode"
@@ -13,6 +13,7 @@ import { ColorField } from "@/components/color/color-field"
 import { Storefront } from "@/components/storefront/storefront"
 import { storeAcceptsOrders, trialDaysLeft } from "@/lib/catalog"
 import { fileExtension, mediaUrl } from "@/lib/media"
+import { useReducedMotion } from "@/lib/motion"
 import { createClient } from "@/lib/supabase/client"
 import { formatMoney, formatWhen, isE164, isReservedSlug, isValidSlug } from "@/lib/format"
 import { daysLeft, ru } from "@/i18n/ru"
@@ -433,6 +434,7 @@ function Products({
           mode={mode}
           onChange={setDraft}
           onSave={() => void save(draft)}
+          onCancel={() => setDraft(null)}
           onDelete={() => void remove(draft)}
           onPhotos={(photos) => setDraft({ ...draft, photos })}
         />
@@ -447,6 +449,7 @@ function ProductEditor({
   mode,
   onChange,
   onSave,
+  onCancel,
   onDelete,
   onPhotos,
 }: {
@@ -455,9 +458,24 @@ function ProductEditor({
   mode: "live" | "preview"
   onChange: (product: Product) => void
   onSave: () => void
+  onCancel: () => void
   onDelete: () => void
   onPhotos: (photos: Product["photos"]) => void
 }) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
+  const reducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    const root = rootRef.current
+    const name = nameRef.current
+    root?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
+    })
+    name?.focus({ preventScroll: true })
+  }, [draft.id, reducedMotion])
+
   async function upload(files: FileList) {
     const additions: Product["photos"] = []
     for (const file of Array.from(files)) {
@@ -488,15 +506,32 @@ function ProductEditor({
   }
 
   return (
-    <div className="space-y-3 border border-[#1c1915] bg-[#faf8f5] p-4">
-      <Label>{ru.products.name}</Label>
-      <Input value={draft.name} onChange={(event) => onChange({ ...draft, name: event.target.value })} className="h-11" />
+    <div
+      ref={rootRef}
+      className="scroll-mt-24 space-y-3 rounded-2xl border border-[#14120f]/8 bg-[#fffcf8] p-4 shadow-[0_10px_30px_rgba(20,18,15,0.04)]"
+    >
+      <Label htmlFor="product-editor-name">{ru.products.name}</Label>
+      <Input
+        id="product-editor-name"
+        ref={nameRef}
+        value={draft.name}
+        onChange={(event) => onChange({ ...draft, name: event.target.value })}
+        className="h-11 rounded-xl"
+      />
       <Label>{ru.products.description}</Label>
-      <textarea value={draft.description} onChange={(event) => onChange({ ...draft, description: event.target.value })} className="min-h-24 w-full border border-[#1c1915]/15 bg-transparent px-3 py-2" />
+      <textarea
+        value={draft.description}
+        onChange={(event) => onChange({ ...draft, description: event.target.value })}
+        className="min-h-24 w-full rounded-xl border border-[#14120f]/10 bg-transparent px-3 py-2"
+      />
       <Label>{ru.products.price}</Label>
-      <Input type="number" min={0} value={draft.price} onChange={(event) => onChange({ ...draft, price: Number(event.target.value) })} className="h-11" />
+      <Input type="number" min={0} value={draft.price} onChange={(event) => onChange({ ...draft, price: Number(event.target.value) })} className="h-11 rounded-xl" />
       <Label>{ru.products.category}</Label>
-      <select value={draft.category_id ?? ""} onChange={(event) => onChange({ ...draft, category_id: event.target.value || null })} className="h-11 w-full border border-[#1c1915]/15 bg-transparent px-3">
+      <select
+        value={draft.category_id ?? ""}
+        onChange={(event) => onChange({ ...draft, category_id: event.target.value || null })}
+        className="h-11 w-full rounded-xl border border-[#14120f]/10 bg-transparent px-3"
+      >
         <option value="">{ru.products.none}</option>
         {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
       </select>
@@ -510,13 +545,14 @@ function ProductEditor({
       <div className="flex gap-2 overflow-x-auto">
         {draft.photos.map((photo, index) => (
           <div key={photo.id} className="w-20 shrink-0">
-            <img src={mediaUrl(photo.storage_path) ?? ""} alt="" className="h-24 w-20 object-cover" />
+            <img src={mediaUrl(photo.storage_path) ?? ""} alt="" className="h-24 w-20 rounded-lg object-cover" />
             <button type="button" className="text-xs" onClick={() => onPhotos(swapPhoto(draft.photos, index, -1))}>{ru.products.up}</button>
           </div>
         ))}
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button type="button" className="h-11" onClick={onSave} disabled={!draft.name.trim()}>{ru.cabinet.save}</Button>
+        <Button type="button" variant="outline" className="h-11" onClick={onCancel}>{ru.products.cancel}</Button>
         {!draft.id.startsWith("new-") && <Button type="button" variant="outline" className="h-11" onClick={onDelete}>{ru.products.delete}</Button>}
       </div>
     </div>

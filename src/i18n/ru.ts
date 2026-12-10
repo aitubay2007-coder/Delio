@@ -285,6 +285,7 @@ export const ru = {
     up: "Выше",
     down: "Ниже",
     edit: "Изменить",
+    cancel: "Отмена",
     delete: "Удалить товар",
     confirmDelete: "Удалить этот товар?",
     unavailable: "Нет в наличии",
